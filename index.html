@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Look Before You Code: Visual Priors for Agentic Image Generation | VisCode · Nanjing University</title>
+<meta name="description" content="VisCode uses a generated draft to guide a code agent&#x27;s SVG layout, then injects the revised plan into FLUX or Qwen-Image for compositional text-to-image generation.">
+<meta name="citation_title" content="Look Before You Code: Visual Priors for Agentic Image Generation">
+<meta name="citation_author" content="Li, Jiahang">
+<meta name="citation_author" content="Lin, Jiang">
+<meta name="citation_author" content="Chen, Weitao">
+<meta name="citation_author" content="Li, Duo">
+<meta name="citation_author" content="Yi, Zili">
+<meta name="citation_publication_date" content="2026/12/13">
+<meta name="citation_arxiv_id" content="2612.32791">
+<link rel="canonical" href="https://seakafuka.github.io/VisCode/">
+<meta property="og:url" content="https://seakafuka.github.io/VisCode/">
+<meta property="og:image" content="https://seakafuka.github.io/VisCode/viscode-svg-revision.png">
+<meta property="og:title" content="VisCode | Look Before You Code: Visual Priors for Agentic Image Generation">
+<meta property="og:description" content="VisCode uses a generated draft to guide a code agent&#x27;s SVG layout, then injects the revised plan into FLUX or Qwen-Image for compositional text-to-image generation.">
+<meta property="og:type" content="article">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "name": "Look Before You Code: Visual Priors for Agentic Image Generation", "headline": "Look Before You Code: Visual Priors for Agentic Image Generation", "identifier": "arXiv:2612.32791", "url": "https://arxiv.org/abs/2612.32791", "datePublished": "2026-12-13", "author": [{"@type": "Person", "name": "Jiahang Li", "affiliation": {"@type": "Organization", "name": "Nanjing University"}}, {"@type": "Person", "name": "Jiang Lin", "affiliation": {"@type": "Organization", "name": "Nanjing University"}}, {"@type": "Person", "name": "Weitao Chen", "affiliation": {"@type": "Organization", "name": "Nanjing University"}}, {"@type": "Person", "name": "Duo Li", "affiliation": {"@type": "Organization", "name": "Nanjing University"}}, {"@type": "Person", "name": "Zili Yi", "affiliation": {"@type": "Organization", "name": "Nanjing University"}}], "abstract": "Code-driven image generation seeks to combine programmatic control with generative visual richness. However, text-only programs can impose simplistic layouts, while image-based rendering can inherit schematic appearance or alter the intended structure. We present VisCode, a framework that brings generative visual priors into SVG planning and explicitly guides synthesis without task-specific training. A code agent constructs and revises an executable SVG from a generated draft under the original request. A single reference pass extracts query features for injection during denoising, guiding structure while allowing appearance to develop beyond the sketch. VisCode improves GenEval++ accuracy over direct generation by 18.21 and 3.93 percentage points with FLUX and Qwen-Image, respectively. Under shared SVG references on GenEval, it outperforms the evaluated structural-control baselines, reaching 74.55% and 91.83% accuracy with the two backbones. The benefits extend beyond compositional correctness: in VLM-judged visual realism, VisCode with Qwen-Image receives more preferences than GPT-Image-1.5 with text-only SVG planning, winning 55.7% of paired comparisons and losing 27.5%. Together, these results support the complementary value of visually grounded planning and explicit structural guidance.", "description": "VisCode uses a generated draft to guide a code agent's SVG layout, then injects the revised plan into FLUX or Qwen-Image for compositional text-to-image generation.", "inLanguage": "en", "encoding": {"@type": "MediaObject", "encodingFormat": "application/pdf", "contentUrl": "https://arxiv.org/pdf/2612.32791"}}</script>
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="paper" viewBox="0 0 24 24"><path d="M13.5 3H5v18h14V8.5L13.5 3ZM13 3v6h6M8.5 13h7M8.5 17h5"/></symbol>
+<symbol id="braces" viewBox="0 0 24 24"><path d="M8 3Q5 3 5 6v3q0 3-3 3 3 0 3 3v3q0 3 3 3M16 3q3 0 3 3v3q0 3 3 3-3 0-3 3v3q0 3-3 3"/></symbol>
+<symbol id="translate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c-6 5-6 14 0 19 6-5 6-14 0-19Z"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="13" rx="2"/><path d="M15.5 5.5V4a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 4v11A1.5 1.5 0 0 0 4 16.5h1.5"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+</svg>
+<header><div class="shell bar">
+<a class="brand" href="#overview"><img src="assets/mark.svg" alt="" width="35" height="35">VisCode</a>
+<nav><a href="#overview" class="active" data-zh="概览">Overview</a><a href="#abstract" data-zh="摘要">Abstract</a><a href="#method" data-zh="方法">Method</a><a href="#results" data-zh="实验">Results</a><a href="#findings" data-zh="结论">Conclusions</a><a href="#gallery" data-zh="画廊">Gallery</a><a href="#citation" data-zh="引用">Citation</a></nav>
+<button class="language" id="language"><svg><use href="#translate"/></svg><span data-zh="English">中文</span></button>
+</div></header>
+<main>
+<section id="overview">
+<div class="atmo" aria-hidden="true"><canvas id="flow"></canvas></div>
+<div class="shell hero">
+<div class="intro">
+<div class="meta"><i></i><a href="https://arxiv.org/abs/2612.32791">arXiv:2612.32791</a><b></b><span data-zh="2026 年 12 月">December 2026</span></div>
+<h1>Look Before <br><span>You Code</span><em aria-hidden="true"></em><span class="sr">: </span><small data-zh="用于智能体图像生成的视觉先验">Visual Priors for Agentic Image Generation</small></h1>
+<div class="authors"><span>Jiahang Li</span><span>Jiang Lin</span><span>Weitao Chen</span><span>Duo Li</span><span>Zili Yi<sup title="Corresponding author">*</sup></span></div>
+<div class="uni" data-zh="南京大学">Nanjing University</div>
+<div class="actions"><a class="button main" href="https://arxiv.org/pdf/2612.32791" target="_blank" rel="noopener"><svg><use href="#paper"/></svg><span data-zh="阅读论文">Read paper</span></a>
+<a class="button" href="https://arxiv.org/abs/2612.32791" target="_blank" rel="noopener">arXiv<svg class="tiny"><use href="#arrow"/></svg></a>
+<a class="button" href="#citation"><svg><use href="#braces"/></svg>BibTeX</a></div>
+</div>
+<div class="demo">
+<div class="frame">
+<i></i><i></i><i></i><i></i>
+<div class="compare">
+<img id="after" src="assets/elephant-1.jpg" alt="Generated elephant below a surfboard" fetchpriority="high">
+<div id="before"><img id="plan" src="assets/elephant-0.jpg" alt="Editable SVG of an elephant below a surfboard" fetchpriority="high"></div>
+<div class="split"><div class="handle"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></svg></div></div>
+<span class="tag tagL" data-zh="SVG 规划">SVG plan</span><span class="tag tagR">VisCode</span>
+<input type="range" id="reveal" min="0" max="100" value="50" aria-label="Compare the SVG plan with the generated image">
+</div>
+</div>
+<div class="prompt"><button id="prev" aria-label="Previous scene"><svg><use href="#chev"/></svg></button><span id="prompt" aria-live="polite">An elephant below a surfboard</span><button id="next" aria-label="Next scene"><svg><use href="#chev"/></svg></button></div>
+<div id="thumbs" aria-label="Example scenes"></div>
+</div>
+</div></section>
+<section class="block" id="abstract"><div class="shell">
+<div class="kicker"><span>01</span><b></b><span data-zh="论文概览">Paper overview</span></div>
+<h2 data-zh="摘要">Abstract</h2>
+<div class="abs-layout">
+<div class="summary-copy"><p data-zh="代码驱动的图像生成希望兼顾程序的可控性与生成模型的视觉表现力。纯文本程序可能限制场景布局，基于图像的渲染则可能沿用草图的扁平外观，或改变预期结构。">Code-driven image generation seeks to combine programmatic control with generative visual richness. However, text-only programs can impose simplistic layouts, while image-based rendering can inherit schematic appearance or alter the intended structure.</p>
+<p data-zh="VisCode 将生成模型的视觉先验引入 SVG 规划，无需特定任务训练即可显式引导合成。代码智能体以生成的草稿为参考，根据原始请求编写和修订可执行的 SVG。对参考图进行一次前向计算即可提取查询特征。去噪过程中注入这些特征，在引导结构的同时为生成器保留合成外观的空间。">We present VisCode, a framework that brings generative visual priors into SVG planning and explicitly guides synthesis without task-specific training. A code agent constructs and revises an executable SVG from a generated draft under the original request. A single reference pass extracts query features for injection during denoising, guiding structure while allowing appearance to develop beyond the sketch.</p>
+<p data-zh="在 GenEval++ 上，VisCode 使用 FLUX 和 Qwen-Image 时的准确率相较直接生成分别提高 18.21 和 3.93 个百分点。在 GenEval 的相同 SVG 参考下，两个骨干分别达到 74.55% 和 91.83%，超过受测的结构控制基线。在视觉语言模型对真实感的成对判断中，使用 Qwen-Image 的 VisCode 与采用纯文本 SVG 规划的 GPT-Image-1.5 相比，胜出率为 55.7%，落败率为 27.5%。这些结果支持视觉引导规划与显式结构控制的互补价值。">VisCode improves GenEval++ accuracy over direct generation by 18.21 and 3.93 percentage points with FLUX and Qwen-Image, respectively. Under shared SVG references on GenEval, it outperforms the evaluated structural-control baselines, reaching 74.55% and 91.83% accuracy with the two backbones. The benefits extend beyond compositional correctness: in VLM-judged visual realism, VisCode with Qwen-Image receives more preferences than GPT-Image-1.5 with text-only SVG planning, winning 55.7% of paired comparisons and losing 27.5%. Together, these results support the complementary value of visually grounded planning and explicit structural guidance.</p></div>
+<figure class="abs-visual">
+<div class="switches" id="perspective"><button aria-pressed="false" data-zh="SVG 规划">SVG plans</button><button aria-pressed="true" data-zh="生成结果">Generated images</button></div>
+<div class="plane-pair">
+<div><img id="plane-text" src="assets/airplane-1.jpg" width="640" height="640" alt="An isolated airplane above a wine glass" loading="lazy"><span data-zh="纯文本规划">Text-only</span></div>
+<div><img id="plane-vis" src="assets/airplane-3.jpg" width="640" height="640" alt="An airplane passes above a wine glass on a table at sunset" loading="lazy"><span data-zh="视觉引导规划">Visually grounded</span></div>
+</div>
+<figcaption><strong data-zh="飞机与酒杯的两种构图">Two ways to place a plane above a glass</strong><p data-zh="两幅图都满足上下关系。在视觉引导的 SVG 中，桌面、地平线和远近层次已经形成。两幅成图均使用 GPT-Image-1.5。">Both images satisfy the requested relation. The grounded SVG already establishes the tabletop, horizon and depth. GPT-Image-1.5 renders both plans.</p></figcaption>
+</figure>
+</div>
+</div></section>
+<section id="method" class="block"><div class="shell">
+<div class="kicker"><span>02</span><b></b><span data-zh="方法">Method</span></div>
+<div class="chapter"><h2 data-zh="先观察，再用代码规划">From visual draft <br>to editable plan</h2>
+<p data-zh="图像生成器先提出视角、尺度和物体布局。代码智能体参考这张草稿编写 SVG，按原始请求修订场景。随后，VisCode 通过结构注入引导 FLUX 或 Qwen-Image 合成图像，无需额外训练。">VisCode uses an image generator to propose a layout before a code agent writes an SVG. The agent checks the drawing against the request and revises it. The corrected plan then guides FLUX or Qwen-Image without task-specific training.</p></div>
+<div class="switches" id="cases"><button data-zh="增加物体" aria-pressed="true">Add objects</button><button data-zh="减少物体" aria-pressed="false">Remove objects</button><button data-zh="组合修订" aria-pressed="false">Both edits</button></div>
+<div class="sequence">
+<figure><img src="assets/chairs-0.jpg" width="600" height="600" loading="lazy" alt="Generated draft"><figcaption><span>01</span><b data-zh="生成草稿">Generated draft</b></figcaption></figure><figure><img src="assets/chairs-1.jpg" width="600" height="600" loading="lazy" alt="Initial SVG"><figcaption><span>02</span><b data-zh="初始 SVG">Initial SVG</b></figcaption></figure><figure><img src="assets/chairs-2.jpg" width="600" height="600" loading="lazy" alt="Corrected SVG"><figcaption><span>03</span><b data-zh="修订 SVG">Corrected SVG</b></figcaption></figure><figure><img src="assets/chairs-3.jpg" width="600" height="600" loading="lazy" alt="VisCode / FLUX"><figcaption><span>04</span><b data-zh="VisCode / FLUX">VisCode / FLUX</b></figcaption></figure>
+</div>
+<div class="explain"><p id="exampleNote" aria-live="polite"></p><a class="textlink" href="viscode-svg-revision.png" target="_blank" rel="noopener"><span data-zh="查看原图 3">View Figure 3</span><svg><use href="#arrow"/></svg></a></div>
+<div class="tech"><svg><use href="#braces"/></svg><div><h3 data-zh="单次提取，逐步引导">One reference pass</h3>
+<p data-zh="沿用 FreeControl，冻结的生成模型对修订后的 SVG 渲染图做一次前向计算并缓存注意力查询特征。在去噪前期，缓存特征替换指定层的图像查询向量，引导场景布局，同时让生成器合成材质和光照。">Following FreeControl, the frozen generator reads the rendered SVG once and caches attention queries. During early denoising, these replace image queries in selected layers, guiding spatial structure as the generator synthesizes textures and lighting.</p></div></div>
+</div></section>
+<section id="results" class="block"><div class="shell">
+<div class="kicker"><span>03</span><b></b><span data-zh="实验">Results</span></div>
+<h2 data-zh="构图准确率">Compositional accuracy</h2>
+<div class="switches" id="bench"><button aria-pressed="true">GenEval++</button><button aria-pressed="false">GenEval</button><button aria-pressed="false">SpatialGenEval</button></div>
+<div class="metrics">
+<div class="graph"><div id="chart" aria-live="polite"><p>GenEval++ · FLUX 28.93% → 47.14% · Qwen-Image 62.50% → 66.43%</p></div><div class="key"><span id="baseline">Direct generation</span><span id="experiment">VisCode</span></div></div>
+<div class="details"><div id="sample"></div><p id="resultNote">VisCode scores 74.55% with FLUX and 91.83% with Qwen-Image on GenEval, compared with 71.76% and 88.15% for Canny ControlNet using the same SVGs.</p></div>
+</div>
+</div></section>
+<section id="findings" class="block"><div class="shell">
+<div class="kicker"><span>04</span><b></b><span data-zh="结论">Conclusions</span></div>
+<h2 data-zh="从场景规划到最终成图">What makes the plan work?</h2>
+<p class="takeaway" data-zh="生成器在布局确定之前就能发挥作用。即使草稿中的物体数量有误，它仍能提供可用的视角和场景关系。智能体据此修订 SVG，结构注入再将修订后的布局传给生成器。">A generator can contribute to a scene before the agent commits to a layout. Even a draft with the wrong object count can offer a useful viewpoint. The agent can keep that arrangement, correct the count in SVG and guide synthesis with the revised plan.</p>
+<article class="finding">
+<div><h3 data-zh="视觉引导的收益跨越五种解码方式">Visual planning helps across decoders</h3>
+<p data-zh="固定解码器时，视觉引导规划在五条路径上都提高了 GenEval++ 的构图准确率。即使使用图像渲染，Kontext 和 GPT-Image-1.5 也能从更好的 SVG 布局中受益。">With each decoder held fixed, visually grounded SVGs improved GenEval++ accuracy across all five routes. The gains extend to image-based renderers such as Kontext and GPT-Image-1.5, which use the plan without query injection.</p>
+<p data-zh="仅增加场景规则没有提高两个骨干的总体准确率。相较于加入规则后直接从文本规划，提供视觉草稿在 FLUX 和 Qwen-Image 上分别带来 7.50 和 6.07 个百分点的提升。">Adding scene rules alone did not improve overall accuracy on either injection backbone. Giving the agent a draft along with those rules raised scores by 7.50 points on FLUX and 6.07 on Qwen-Image.</p></div>
+<div class="evidence"><table><caption data-zh="GenEval++ · 构图准确率（%）">GenEval++ · Accuracy (%)</caption>
+<thead><tr><th data-zh="解码器">Decoder</th><th data-zh="纯文本">Text-only</th><th data-zh="视觉引导">Grounded</th></tr></thead>
+<tbody><tr><th scope="row">FLUX</th><td>42.14</td><td>47.14</td></tr><tr><th scope="row">Kontext</th><td>32.50</td><td>39.64</td></tr><tr><th scope="row">Qwen-Image</th><td>60.71</td><td>66.43</td></tr><tr><th scope="row">Qwen-Image-Edit</th><td>61.07</td><td>61.79</td></tr><tr><th scope="row">GPT-Image-1.5</th><td>69.29</td><td>75.00</td></tr></tbody></table></div>
+</article>
+<article class="finding">
+<div><h3 data-zh="同一份 SVG，布局保留程度不同">How the plan reaches the generator matters</h3>
+<p data-zh="在 GenEval 上，三种方法都从同一批 SVG 出发。比较生成图与 SVG 中同类物体的位置时，FLUX 查询注入的实例召回率最高。相较 Canny 边缘控制，更多物体出现在规划的位置上。">On GenEval, three FLUX controls started from the same SVGs. Query injection had the highest instance recall, meaning that more planned objects could be matched to detections at the intended locations.</p>
+<p data-zh="参考内容同样重要。在相同 FLUX 注入设置下，直接注入生成草稿的 GenEval++ 准确率为 25.71%，改用智能体构建并修订的 SVG 后达到 47.14%。">The reference matters too. With the same FLUX injection settings, GenEval++ accuracy rose from 25.71% using the draft directly to 47.14% using the SVG the agent constructed and revised.</p></div>
+<div class="evidence"><div class="ev-label" data-zh="GenEval · FLUX 实例召回率 · IoU ≥ 0.5">GenEval · FLUX instance recall · IoU ≥ 0.5</div>
+<div class="evbar"><div>EliGen<b>73.86%</b></div><div class="track"><b style="width:73.86%"></b></div></div><div class="evbar"><div>Canny ControlNet<b>80.87%</b></div><div class="track"><b style="width:80.87%"></b></div></div><div class="evbar"><div>VisCode<b>85.59%</b></div><div class="track"><b style="width:85.59%"></b></div></div></div>
+</article>
+<article id="realism">
+<div class="vr-header"><span data-zh="视觉真实感">Visual realism</span><span data-zh="GenEval++ · GPT-6-Luna · 280 对图像">GenEval++ · GPT-6-Luna · 280 pairs</span></div>
+<div class="vr-intro">
+<div><h3 data-zh="Qwen-Image 搭配 VisCode，胜出次数超过 GPT‑Image‑1.5 的两倍">VisCode with Qwen-Image wins more than twice as often as GPT-Image-1.5</h3>
+<p data-zh="在 GPT-6-Luna 的真实感盲评中，采用 VisCode 的开放权重模型 Qwen‑Image 胜出 156 次，采用纯文本 SVG 规划的闭源模型 GPT‑Image‑1.5 胜出 77 次。">In a blind comparison of photographic realism, GPT-6-Luna consistently chose open-weight Qwen-Image with VisCode in 156 pairs and closed-source GPT-Image-1.5 with text-only SVG planning in 77.</p></div>
+<div class="vr-delta"><strong>+28.2</strong><span data-zh="胜率领先（百分点）">percentage-point lead</span></div>
+</div>
+<div class="pref"><span style="width:55.7%">55.7%</span><span style="width:16.8%">16.8%</span><span style="width:27.5%">27.5%</span></div>
+<div class="prefkeys"><span data-zh="Qwen-Image · VisCode">Qwen-Image · VisCode</span><span data-zh="无一致偏好">No consistent preference</span><span data-zh="GPT-Image-1.5 · 纯文本 SVG">GPT-Image-1.5 · Text-only SVG</span></div>
+<p class="vr-protocol" data-zh="每对图像交换顺序各评一次。两次均选中同一张才计为胜出，另有 47 对未选出一致胜者。">Each pair was shown in both orders. A win required the same choice twice. The remaining 47 pairs had no consistent winner.</p>
+<a class="textlink" id="jump-realism" href="#methods-compare"><span data-zh="查看真实感对比">Compare the images</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7" stroke="currentColor" fill="none" stroke-width="2"/></svg></a>
+<a class="textlink" target="_blank" rel="noopener" href="https://arxiv.org/pdf/2612.32791#page=11"><span data-zh="查看论文图 7 中的九组对比">See all nine comparisons in the paper</span><svg><use href="#arrow"/></svg></a>
+</article>
+<div class="vr-follow"><h3 data-zh="同一生成器也能从视觉规划中受益">Visual planning also helps within each generator</h3>
+<p data-zh="固定生成器后，五组对比中视觉引导规划的真实感胜出次数均多于落败次数。相较纯文本规划，FLUX、Qwen-Image 和 GPT-Image-1.5 的平均 ImageReward 分别提高了 0.487、0.176 和 0.053。">Across all five comparisons that held the generator fixed, visually grounded planning earned more realism wins than losses. Compared with text-only planning, mean ImageReward rose by 0.487 for FLUX, 0.176 for Qwen-Image and 0.053 for GPT-Image-1.5.</p></div>
+</div></section>
+<section id="gallery" class="block"><div class="shell">
+<div class="kicker"><span>05</span><b></b><span data-zh="定性结果">Qualitative results</span></div>
+<div id="methods-compare">
+<div class="galleryhead"><h2 data-zh="方法对比">Method comparisons</h2><div id="compare-tabs" class="switches"><button aria-pressed="true" data-zh="FLUX">FLUX</button><button aria-pressed="false" data-zh="Qwen-Image">Qwen-Image</button><button aria-pressed="false" data-zh="图像渲染">Rendering</button><button aria-pressed="false" data-zh="真实感">Realism</button></div></div>
+<div class="cmp-set">
+<p class="galleryline" data-zh="GenEval · EliGen 使用实体区域，ControlNet 使用边缘图，均来自同一份 SVG。点击图片可与 VisCode 滑动对比。">GenEval · EliGen uses regions and ControlNet uses edges from the same SVG. Select an image to compare it with VisCode.</p>
+<div class="cmp-case" data-id="f142">
+<h3 data-zh="一匹马和一列火车">A photo of a horse and a train</h3>
+<div class="cmp-grid"><button class="cmp-tile" data-key="plan" aria-haspopup="dialog"><img width="512" height="512" loading="lazy" src="assets/comparison/f142-plan.png" alt="SVG plan"><span data-zh="SVG 规划">SVG plan</span></button><button class="cmp-tile" data-key="eli" aria-haspopup="dialog"><img width="512" height="512" loading="lazy" src="assets/comparison/f142-eli.png" alt="EliGen"><span>EliGen</span></button><button class="cmp-tile" data-key="edge" aria-haspopup="dialog"><img width="512" height="512" loading="lazy" src="assets/comparison/f142-edge.png" alt="Canny ControlNet"><span>Canny ControlNet</span></button><button class="cmp-tile" data-key="ours" aria-haspopup="dialog"><img width="512" height="512" loading="lazy" src="assets/comparison/f142-ours.png" alt="VisCode / FLUX"><span>VisCode / FLUX</span></button></div></div><div class="cmp-case" data-id="f376">
+<h3 data-zh="船右侧的行李箱">A photo of a suitcase to the right of a boat</h3>
+<div class="cmp-grid"><button class="cmp-tile" data-key="plan" aria-haspopup="dialog"><img width="512" height="512" loading="lazy" src="assets/comparison/f376-plan.png" alt="SVG plan"><span data-zh="SVG 规划">SVG plan</span></button><button class="cmp-tile" data-key="eli" aria-haspopup="dialog"><img width="512" height="512" loading="lazy" src="assets/comparison/f376-eli.png" alt="EliGen"><span>EliGen</span></button><button class="cmp-tile" data-key="edge" aria-haspopup="dialog"><img width="512" height="512" loading="lazy" src="assets/comparison/f376-edge.png" alt="Canny ControlNet"><span>Canny ControlNet</span></button><button class="cmp-tile" data-key="ours" aria-haspopup="dialog"><img width="512" height="512" loading="lazy" src="assets/comparison/f376-ours.png" alt="VisCode / FLUX"><span>VisCode / FLUX</span></button></div></div>
+</div><div class="cmp-set" hidden>
+<p class="galleryline" data-zh="GenEval · 每行共用一份基于 Qwen-Image 草稿规划的 SVG，对比图像编辑、边缘控制与查询注入。">GenEval · Each row uses one SVG planned from a Qwen-Image draft. Compare image editing, edge control and query injection.</p>
+<div class="cmp-case" data-id="q112">
+<h3 data-zh="一只网球拍和一只鸟">A photo of a tennis racket and a bird</h3>
+<div class="cmp-grid"><button class="cmp-tile" data-key="plan" aria-haspopup="dialog"><img width="512" height="512" loading="lazy" src="assets/comparison/q112-plan.png" alt="SVG plan"><span data-zh="SVG 规划">SVG plan</span></button><button class="cmp-tile" data-key="edit" aria-haspopup="dialog"><img width="512" height="512" loading="lazy" src="assets/comparison/q112-edit.png" alt="Qwen-Image-Edit"><span>Qwen-Image-Edit</span></button><button class="cmp-tile" data-key="edge" aria-haspopup="dialog"><img width="512" height="512" loading="lazy" src="assets/comparison/q112-edge.png" alt="Canny ControlNet"><span>Canny ControlNet</span></button><button class="cmp-tile" data-key="ours" aria-haspopup="dialog"><img width="512" height="512" loading="lazy" src="assets/comparison/q112-ours.png" alt="VisCode / Qwen-Image"><span>VisCode / Qwen-Image</span></button></div></div><div class="cmp-case" data-id="q249">
+<h3 data-zh="四艘船">A photo of four boats</h3>
+<div class="cmp-grid"><button class="cmp-tile" data-key="plan" aria-haspopup="dialog"><img width="512" height="512" loading="lazy" src="assets/comparison/q249-plan.png" alt="SVG plan"><span data-zh="SVG 规划">SVG plan</span></button><button class="cmp-tile" data-key="edit" aria-haspopup="dialog"><img width="512" height="512" loading="lazy" src="assets/comparison/q249-edit.png" alt="Qwen-Image-Edit"><span>Qwen-Image-Edit</span></button><button class="cmp-tile" data-key="edge" aria-haspopup="dialog"><img width="512" height="512" loading="lazy" src="assets/comparison/q249-edge.png" alt="Canny ControlNet"><span>Canny ControlNet</span></button><button class="cmp-tile" data-key="ours" aria-haspopup="dialog"><img width="512" height="512" loading="lazy" src="assets/comparison/q249-ours.png" alt="VisCode / Qwen-Image"><span>VisCode / Qwen-Image</span></button></div></div>
+</div><div class="cmp-set" hidden>
+<p class="galleryline" data-zh="GenEval++ · 每行共用一份 SVG，对比图像渲染与结构注入后物体的数量和排列。">GenEval++ · Each row uses the same SVG. Compare the number of objects and their placement after rendering and structural injection.</p>
+<div class="cmp-case" data-id="r143">
+<h3 data-zh="三个紫色甜甜圈和一把绿色剪刀">Three purple donuts and one pair of green scissors</h3>
+<div class="cmp-grid"><button class="cmp-tile" data-key="plan" aria-haspopup="dialog"><img width="512" height="512" loading="lazy" src="assets/comparison/r143-plan.png" alt="SVG plan"><span data-zh="SVG 规划">SVG plan</span></button><button class="cmp-tile" data-key="kontext" aria-haspopup="dialog"><img width="512" height="512" loading="lazy" src="assets/comparison/r143-kontext.png" alt="Kontext"><span>Kontext</span></button><button class="cmp-tile" data-key="gpt" aria-haspopup="dialog"><img width="512" height="512" loading="lazy" src="assets/comparison/r143-gpt.png" alt="GPT-Image-1.5"><span>GPT-Image-1.5</span></button><button class="cmp-tile" data-key="ours" aria-haspopup="dialog"><img width="512" height="512" loading="lazy" src="assets/comparison/r143-ours.png" alt="VisCode / FLUX"><span>VisCode / FLUX</span></button></div></div><div class="cmp-case" data-id="r249">
+<h3 data-zh="五个蛋糕">A photo of five cakes</h3>
+<div class="cmp-grid"><button class="cmp-tile" data-key="plan" aria-haspopup="dialog"><img width="512" height="512" loading="lazy" src="assets/comparison/r249-plan.png" alt="SVG plan"><span data-zh="SVG 规划">SVG plan</span></button><button class="cmp-tile" data-key="kontext" aria-haspopup="dialog"><img width="512" height="512" loading="lazy" src="assets/comparison/r249-kontext.png" alt="Kontext"><span>Kontext</span></button><button class="cmp-tile" data-key="gpt" aria-haspopup="dialog"><img width="512" height="512" loading="lazy" src="assets/comparison/r249-gpt.png" alt="GPT-Image-1.5"><span>GPT-Image-1.5</span></button><button class="cmp-tile" data-key="ours" aria-haspopup="dialog"><img width="512" height="512" loading="lazy" src="assets/comparison/r249-ours.png" alt="VisCode / FLUX"><span>VisCode / FLUX</span></button></div></div>
+</div>
+<div class="cmp-set" id="photopairs" hidden>
+<p class="galleryline" data-zh="GenEval++ · GPT-Image-1.5 渲染纯文本规划的 SVG。VisCode 使用视觉引导的 SVG，第一组搭配 FLUX，第二组搭配 Qwen-Image。两组交换展示顺序后，GPT-6-Luna 仍认为 VisCode 的图像更真实。">GenEval++ · GPT-Image-1.5 renders the text-only SVG. VisCode uses the grounded SVG with FLUX (top) and Qwen-Image (bottom). GPT-6-Luna preferred VisCode for realism in both display orders for each pair.</p>
+<div class="cmp-case" data-id="v119"><h3 data-zh="紫色红绿灯下方的红色盆栽">A photo of a purple traffic light above a red potted plant</h3><div class="cmp-grid"><button class="cmp-tile" data-key="base" aria-haspopup="dialog"><img width="1024" height="1024" loading="lazy" src="assets/comparison/v119-base.png" alt="Text-only SVG"><span data-zh="纯文本 SVG">Text-only SVG</span></button><button class="cmp-tile" data-key="plan" aria-haspopup="dialog"><img width="1024" height="1024" loading="lazy" src="assets/comparison/v119-plan.png" alt="Grounded SVG"><span data-zh="视觉引导 SVG">Grounded SVG</span></button><button class="cmp-tile" data-key="gpt" aria-haspopup="dialog"><img width="1024" height="1024" loading="lazy" src="assets/comparison/v119-gpt.png" alt="GPT-Image-1.5"><span>GPT-Image-1.5</span></button><button class="cmp-tile" data-key="ours" aria-haspopup="dialog"><img width="1024" height="1024" loading="lazy" src="assets/comparison/v119-ours.png" alt="VisCode / FLUX"><span>VisCode / FLUX</span></button></div></div>
+<div class="cmp-case" data-id="v164"><h3 data-zh="一个红酒杯、两个电视遥控器和三个行李箱">A photo of one wine glass, two TV remotes, and three suitcases</h3><div class="cmp-grid"><button class="cmp-tile" data-key="base" aria-haspopup="dialog"><img width="1024" height="1024" loading="lazy" src="assets/comparison/v164-base.png" alt="Text-only SVG"><span data-zh="纯文本 SVG">Text-only SVG</span></button><button class="cmp-tile" data-key="plan" aria-haspopup="dialog"><img width="1024" height="1024" loading="lazy" src="assets/comparison/v164-plan.png" alt="Grounded SVG"><span data-zh="视觉引导 SVG">Grounded SVG</span></button><button class="cmp-tile" data-key="gpt" aria-haspopup="dialog"><img width="1024" height="1024" loading="lazy" src="assets/comparison/v164-gpt.png" alt="GPT-Image-1.5"><span>GPT-Image-1.5</span></button><button class="cmp-tile" data-key="ours" aria-haspopup="dialog"><img width="1024" height="1024" loading="lazy" src="assets/comparison/v164-ours.png" alt="VisCode / Qwen-Image"><span>VisCode / Qwen-Image</span></button></div></div>
+</div>
+</div>
+<div class="galleryhead" id="collection">
+<div><h2 data-zh="作品选集">Selected generations</h2>
+<p class="galleryline" data-zh="GenEval · FLUX · 切换方法查看全部 12 组，或点开任意一张滑动对比。">GenEval · FLUX · Switch methods across all 12 scenes or open a pair.</p></div>
+<div class="switches" id="gallery-mode"><button aria-pressed="true" >VisCode</button><button aria-pressed="false">EliGen</button><button aria-pressed="false">Canny ControlNet</button><button aria-pressed="false" data-zh="SVG 规划">SVG plans</button></div></div>
+<div class="gallery-grid">
+<button class="tile" data-en="A photo of a person and a snowboard" data-cn="一名滑雪者和一块单板" aria-haspopup="dialog" aria-label="A photo of a person and a snowboard"><img loading="lazy" width="512" height="512" class="tile-flux" src="assets/gallery/136-flux.png" alt="A photo of a person and a snowboard"><img loading="lazy" width="512" height="512" class="tile-svg" src="assets/gallery/136-svg.png" alt=""><span>A photo of a person and a snowboard<svg><use href="#arrow"/></svg></span></button>
+<button class="tile" data-en="A photo of an orange motorcycle and a pink donut" data-cn="一辆橙色摩托车和一个粉色甜甜圈" aria-haspopup="dialog" aria-label="A photo of an orange motorcycle and a pink donut"><img loading="lazy" width="512" height="512" class="tile-flux" src="assets/gallery/517-flux.png" alt="A photo of an orange motorcycle and a pink donut"><img loading="lazy" width="512" height="512" class="tile-svg" src="assets/gallery/517-svg.png" alt=""><span>A photo of an orange motorcycle and a pink donut<svg><use href="#arrow"/></svg></span></button>
+<button class="tile" data-en="A photo of a person and a bear" data-cn="一个人和一只熊" aria-haspopup="dialog" aria-label="A photo of a person and a bear"><img loading="lazy" width="512" height="512" class="tile-flux" src="assets/gallery/119-flux.png" alt="A photo of a person and a bear"><img loading="lazy" width="512" height="512" class="tile-svg" src="assets/gallery/119-svg.png" alt=""><span>A photo of a person and a bear<svg><use href="#arrow"/></svg></span></button>
+<button class="tile" data-en="A photo of a yellow boat" data-cn="一艘黄色小船" aria-haspopup="dialog" aria-label="A photo of a yellow boat"><img loading="lazy" width="512" height="512" class="tile-flux" src="assets/gallery/264-flux.png" alt="A photo of a yellow boat"><img loading="lazy" width="512" height="512" class="tile-svg" src="assets/gallery/264-svg.png" alt=""><span>A photo of a yellow boat<svg><use href="#arrow"/></svg></span></button>
+<button class="tile" data-en="A photo of a black train" data-cn="一列黑色火车" aria-haspopup="dialog" aria-label="A photo of a black train"><img loading="lazy" width="512" height="512" class="tile-flux" src="assets/gallery/307-flux.png" alt="A photo of a black train"><img loading="lazy" width="512" height="512" class="tile-svg" src="assets/gallery/307-svg.png" alt=""><span>A photo of a black train<svg><use href="#arrow"/></svg></span></button>
+<button class="tile" data-en="A photo of three birds" data-cn="三只鸟" aria-haspopup="dialog" aria-label="A photo of three birds"><img loading="lazy" width="512" height="512" class="tile-flux" src="assets/gallery/248-flux.png" alt="A photo of three birds"><img loading="lazy" width="512" height="512" class="tile-svg" src="assets/gallery/248-svg.png" alt=""><span>A photo of three birds<svg><use href="#arrow"/></svg></span></button>
+<button class="tile" data-en="A photo of a potted plant and a boat" data-cn="一盆植物和一艘船" aria-haspopup="dialog" aria-label="A photo of a potted plant and a boat"><img loading="lazy" width="512" height="512" class="tile-flux" src="assets/gallery/159-flux.png" alt="A photo of a potted plant and a boat"><img loading="lazy" width="512" height="512" class="tile-svg" src="assets/gallery/159-svg.png" alt=""><span>A photo of a potted plant and a boat<svg><use href="#arrow"/></svg></span></button>
+<button class="tile" data-en="A photo of a dog right of a teddy bear" data-cn="一只狗在泰迪熊右边" aria-haspopup="dialog" aria-label="A photo of a dog right of a teddy bear"><img loading="lazy" width="512" height="512" class="tile-flux" src="assets/gallery/354-flux.png" alt="A photo of a dog right of a teddy bear"><img loading="lazy" width="512" height="512" class="tile-svg" src="assets/gallery/354-svg.png" alt=""><span>A photo of a dog right of a teddy bear<svg><use href="#arrow"/></svg></span></button>
+<button class="tile" data-en="A photo of four giraffes" data-cn="四只长颈鹿" aria-haspopup="dialog" aria-label="A photo of four giraffes"><img loading="lazy" width="512" height="512" class="tile-flux" src="assets/gallery/219-flux.png" alt="A photo of four giraffes"><img loading="lazy" width="512" height="512" class="tile-svg" src="assets/gallery/219-svg.png" alt=""><span>A photo of four giraffes<svg><use href="#arrow"/></svg></span></button>
+<button class="tile" data-en="A photo of a train below an airplane" data-cn="飞机下方的一列火车" aria-haspopup="dialog" aria-label="A photo of a train below an airplane"><img loading="lazy" width="512" height="512" class="tile-flux" src="assets/gallery/414-flux.png" alt="A photo of a train below an airplane"><img loading="lazy" width="512" height="512" class="tile-svg" src="assets/gallery/414-svg.png" alt=""><span>A photo of a train below an airplane<svg><use href="#arrow"/></svg></span></button>
+<button class="tile" data-en="A photo of a blue laptop and a brown bear" data-cn="一台蓝色笔记本电脑和一只棕熊" aria-haspopup="dialog" aria-label="A photo of a blue laptop and a brown bear"><img loading="lazy" width="512" height="512" class="tile-flux" src="assets/gallery/471-flux.png" alt="A photo of a blue laptop and a brown bear"><img loading="lazy" width="512" height="512" class="tile-svg" src="assets/gallery/471-svg.png" alt=""><span>A photo of a blue laptop and a brown bear<svg><use href="#arrow"/></svg></span></button>
+<button class="tile" data-en="A photo of a red car" data-cn="一辆红色汽车" aria-haspopup="dialog" aria-label="A photo of a red car"><img loading="lazy" width="512" height="512" class="tile-flux" src="assets/gallery/343-flux.png" alt="A photo of a red car"><img loading="lazy" width="512" height="512" class="tile-svg" src="assets/gallery/343-svg.png" alt=""><span>A photo of a red car<svg><use href="#arrow"/></svg></span></button>
+</div>
+<dialog id="viewer" aria-labelledby="scene-title">
+<div class="vb-head"><span id="scene-count"></span><span id="scene-model">VisCode / FLUX</span><button id="closeview" aria-label="Close gallery" autofocus><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
+<div class="switches" id="compare-left"><button></button><button></button><button></button></div><div class="compare bigview">
+<img id="scene-flux" alt="">
+<div class="scene-clip"><img id="scene-svg" alt=""></div>
+<div class="split"><div class="handle"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></svg></div></div>
+<span class="tag tagL" data-zh="SVG 规划">SVG plan</span><span class="tag tagR">VisCode</span>
+<input type="range" id="scene-range" min="0" max="100" value="50" aria-label="Compare the SVG and FLUX output">
+</div>
+<div class="prompt"><button id="backscene" aria-label="Previous scene"><svg><use href="#chev"/></svg></button><span id="scene-title" aria-live="polite"></span><button id="forwardscene" aria-label="Next scene"><svg><use href="#chev"/></svg></button></div>
+</dialog>
+</div></section>
+<section id="citation" class="block"><div class="shell">
+<div class="kicker"><span>06</span><b></b><span data-zh="引用">Citation</span></div>
+<div class="citebar"><h2 data-zh="引用 VisCode">Cite VisCode</h2><button class="button" id="copyBtn"><svg><use href="#copy"/></svg><span aria-live="polite" data-zh="复制 BibTeX">Copy BibTeX</span></button></div>
+<pre id="bib">@misc{li2026lookbeforeyoucode,
+  title = {Look Before You Code: Visual Priors for Agentic Image Generation},
+  author = {Li, Jiahang and Lin, Jiang and Chen, Weitao and Li, Duo and Yi, Zili},
+  year = {2026},
+  eprint = {2612.32791},
+  archivePrefix = {arXiv},
+  url = {https://arxiv.org/abs/2612.32791}
+}</pre>
+<div class="explain"><span data-zh="* 通讯作者 Zili Yi">* Corresponding author · Zili Yi</span><a class="textlink" href="viscode.bib" download><span data-zh="下载 .bib">Download .bib</span><svg><use href="#arrow"/></svg></a></div>
+</div></section>
+</main>
+<footer><div class="shell"><a class="brand" href="#overview"><img src="assets/mark.svg" width="29" height="29" alt="">VisCode</a><a class="textlink" href="#overview"><span data-zh="返回顶部">Back to top</span><svg><use href="#arrow"/></svg></a></div></footer>
+</body></html>
